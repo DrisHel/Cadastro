@@ -20,17 +20,28 @@ export class User {
     readonly email: string,
     private verificationCode: string | null,
     private _verified: boolean,
+    readonly passwordHash: string,
   ) {}
 
   // metodo statico que instancia um user validado
-  static create(name: string, email: string, verificationCode: string): User {
+  static create(name: string, email: string, passwordHash: string, verificationCode: string): User {
     if (name.trim().length < 2) {
       throw new InvalidUserDataError('O nome deve ter pelo menos 2 caracteres');
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       throw new InvalidUserDataError('E-mail inválido');
     }
-    return new User(name.trim(), email.toLowerCase(), verificationCode, false);
+    return new User(name.trim(), email.toLowerCase(), verificationCode, false, passwordHash);
+  }
+
+  static restore(
+    name: string,
+    email: string,
+    passwordHash: string,
+    verificationCode: string | null,
+    verified: boolean,
+  ): User {
+    return new User(name, email.toLowerCase(), verificationCode, verified, passwordHash);
   }
 
   get verified(): boolean {
