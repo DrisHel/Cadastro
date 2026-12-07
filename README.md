@@ -1,4 +1,16 @@
-# Aula 09 — Cadastro com Zod e CQRS simples (arquitetura hexagonal)
+# Cadastro com Zod e CQRS simples (arquitetura hexagonal)
+
+## Interface web
+
+Após executar `npm run dev`, acesse `http://localhost:3009`.
+
+A interface permite cadastrar e verificar usuários, realizar login em duas etapas, consultar `/me`, listar usuários e visualizar o histórico de tentativas. Os arquivos estão em `public/index.html`, `public/styles.css` e `public/app.js`.
+
+## Recebimento dos códigos por e-mail
+
+- No modo `EMAIL_STRATEGY=console`, o código aparece somente no terminal.
+- No modo `EMAIL_STRATEGY=nodemailer` com Ethereal, o código não chega a uma caixa de entrada real. Abra no navegador o endereço `Pré-visualização Ethereal` exibido pelo servidor.
+- Para entregar o código em um e-mail real, use SMTP próprio (por exemplo Gmail) e configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` e `EMAIL_FROM` no `.env`.
 
 É o mesmo projeto da [Aula 08](../../Aula08/cadastro/): o usuário se cadastra, recebe um **código de 6 dígitos por e-mail** e confirma a conta enviando esse código de volta.
 
@@ -13,7 +25,7 @@ Material da aula: [`../aula09.md`](../aula09.md) (Zod) e [`../cqrs.md`](../cqrs.
 ## Como rodar
 
 ```bash
-cd Aula09/cadastro
+cd Trabalho-4/cadastro
 cp .env.example .env
 npm install
 npm run dev      # http://localhost:3009
@@ -171,3 +183,35 @@ O diagrama da separação entre escrita e leitura está em [`../cqrs.md`](../cqr
 4. **Resposta:** crie um schema para a **saída** de `ListUsers` e use-o num teste para garantir que `verificationCode` nunca aparece na resposta.
 5. **Mais CQRS:** veja os exercícios no fim de [`../cqrs.md`](../cqrs.md#exercícios).
 6. **Senha (continuação da Aula 08):** adicione `password` ao cadastro. Que regras vão no schema (ex.: tamanho máximo) e quais vão no domínio (ex.: força mínima da senha)? Justifique.
+
+## Trabalho IV — decisões sobre login em duas etapas
+
+1. O código fica no Redis porque é temporário, não faz parte do estado permanente do usuário e deve expirar sem manutenção. O TTL remove desafios automaticamente após 60 segundos; em uma coluna de banco seria necessário limpar ou consultar outra validade a cada uso.
+2. O desafio é consumido de forma atômica no adaptador Redis por operação Lua/`GETDEL` lógico: o valor é retirado em uma única operação quando o código está correto. Usar `GET` seguido de `DEL` permitiria que duas requisições encontrassem o mesmo código e ambas apagassem/aceitassem o desafio.
+3. O `challengeId` evita expor o e-mail e identifica apenas a tentativa pendente. Credenciais inexistentes ou incorretas recebem exatamente `401 E-mail ou senha inválidos`, prevenindo enumeração.
+4. Se o Redis cair, a aplicação deve falhar fechada: desafios e sessões são fatores de segurança, portanto nenhum login pode prosseguir sem o Redis. Falhar aberto quebraria o segundo fator.
+5. A forma de seis dígitos é validada pelo Zod. A expiração é política de infraestrutura/configuração aplicada pelo armazenamento. Bloqueio por tentativas é uma regra do fluxo do desafio, com contador no Redis.
+6. O armazenamento do desafio é uma porta porque deixa domínio e casos de uso independentes de Redis, relógio e concorrência. Permite testes em memória e um adaptador real com TTL e operação atômica.
+
+```mermaid
+sequenceDiagram
+  participant C as Cliente
+  participant H as HTTP
+  participant L as LoginUser
+  participant R as UserRepository
+  participant CH as ChallengeStore
+  participant E as EmailSender
+  C->>H: POST /auth/login {email,password}
+  H->>L: LoginInput validado por Zod
+  L->>R: buscar usuário
+  L->>CH: salvar desafio com TTL
+  L->>E: enviar código
+  L-->>C: 200 {challengeId,expiresIn:60}
+  C->>H: POST /auth/2fa/verify {challengeId,code}
+  H->>L: VerifyLogin
+  L->>CH: consumir código atomicamente
+  CH-->>L: sucesso
+  L-->>C: 200 {token,expiresIn:1800}
+  C->>H: GET /me Authorization Bearer token
+  H-->>C: 200 {name,email}
+```
