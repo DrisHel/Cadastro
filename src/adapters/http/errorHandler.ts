@@ -3,6 +3,7 @@ import { ZodError } from 'zod';
 import {
   EmailAlreadyRegisteredError,
   InvalidUserDataError,
+  InvalidCredentialsError,
   InvalidVerificationCodeError,
   UserAlreadyVerifiedError,
   UserNotFoundError,
@@ -22,6 +23,7 @@ import {
  */
 const STATUS_BY_ERROR = new Map<Function, number>([
   [InvalidUserDataError, 400],
+  [InvalidCredentialsError, 401],
   [InvalidVerificationCodeError, 400],
   [UserNotFoundError, 404],
   [EmailAlreadyRegisteredError, 409],
@@ -40,6 +42,12 @@ export function errorHandler(err: Error, _req: Request, res: Response, _next: Ne
   // O `express.json()` lança este erro quando o corpo nem é um JSON válido.
   if ('type' in err && err.type === 'entity.parse.failed') {
     res.status(400).json({ error: 'O corpo da requisição não é um JSON válido' });
+    return;
+  }
+
+  const statusCode = 'status' in err ? Number((err as Error & { status?: number }).status) : undefined;
+  if (statusCode === 401 || statusCode === 429) {
+    res.status(statusCode).json({ error: err.message });
     return;
   }
 
