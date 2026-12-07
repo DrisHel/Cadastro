@@ -13,4 +13,12 @@ export class ConsoleEmailSender implements EmailSender {
     console.log(`Código:  ${code}`);
     console.log('──────────────────────────────────────────');
   }
+
+  async sendLoginCode(to: { name: string; email: string }, code: string): Promise<void> {
+    console.log('──────────── E-MAIL (console) ────────────');
+    console.log(`Para:    ${to.name} <${to.email}>`);
+    console.log('Assunto: Seu código de login');
+    console.log(`Código:  ${code}`);
+    console.log('──────────────────────────────────────────');
+  }
 }

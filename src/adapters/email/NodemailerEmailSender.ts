@@ -47,6 +47,21 @@ export class NodemailerEmailSender implements EmailSender {
       console.log(`E-mail enviado. Pré-visualização: ${previewUrl}`);
     }
   }
+
+  async sendLoginCode(to: { name: string; email: string }, code: string): Promise<void> {
+    const info = await this.transporter.sendMail({
+      from: this.config.from,
+      to: `"${to.name}" <${to.email}>`,
+      subject: 'Seu código de login',
+      text: `Olá, ${to.name}! Seu código de login é: ${code}`,
+      html: `<p>Olá, ${to.name}!</p><p>Seu código de login é: <strong>${code}</strong></p>`,
+    });
+
+    const previewUrl = nodemailer.getTestMessageUrl(info);
+    if (previewUrl) {
+      console.log(`Código de login enviado. Pré-visualização Ethereal: ${previewUrl}`);
+    }
+  }
 }
 
 

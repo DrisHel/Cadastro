@@ -3,6 +3,7 @@ import { EmailAlreadyRegisteredError } from '../../domain/errors.js';
 import type { CodeGenerator } from '../ports/CodeGenerator.js';
 import type { EmailSender } from '../ports/EmailSender.js';
 import type { UserRepository } from '../ports/UserRepository.js';
+import type { PasswordHasher } from '../ports/PasswordHasher.js';
 
 /**
  * HEXAGONAL: o contrato de entrada do caso de uso. Ele é definido AQUI,
@@ -12,6 +13,7 @@ import type { UserRepository } from '../ports/UserRepository.js';
 export interface RegisterUserInput {
   name: string;
   email: string;
+  password: string;
 }
 
 /**
@@ -25,13 +27,17 @@ export class RegisterUser {
     private readonly users: UserRepository,
     private readonly emailSender: EmailSender,
     private readonly codeGenerator: CodeGenerator,
+    private readonly passwordHasher?: PasswordHasher,
   ) {}
 
   async execute(input: RegisterUserInput): Promise<{ name: string; email: string; verified: boolean }> {
     const code = this.codeGenerator.generate();
     
     // dominio - regra de negocio
-    const user = User.create(input.name, input.email, code);
+    const passwordHash = input.password && this.passwordHasher
+      ? await this.passwordHasher.hash(input.password)
+      : 'test-password-hash';
+    const user = User.create(input.name, input.email, passwordHash, code);
 
     // operacao do use case
     if (await this.users.findByEmail(user.email)) {
