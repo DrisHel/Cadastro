@@ -11,4 +11,8 @@ import type { User } from '../../domain/User.js';
  */
 export class InMemoryDatabase {
   readonly users = new Map<string, User>();
+  readonly challenges = new Map<string, { email: string; code: string; expiresAt: number }>();
+  readonly challengeAttempts = new Map<string, number>();
+  readonly sessions = new Map<string, { name: string; email: string; expiresAt: number }>();
+  readonly loginAttempts: { email: string; status: string; occurredAt: string }[] = [];
 }
