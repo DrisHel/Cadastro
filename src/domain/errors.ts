@@ -28,3 +28,21 @@ export class UserAlreadyVerifiedError extends Error {
     super('Usuário já verificado');
   }
 }
+
+export class InvalidCredentialsError extends Error {
+  constructor() {
+    super('E-mail ou senha inválidos');
+  }
+}
+
+export class InvalidChallengeError extends Error {
+  constructor() {
+    super('Desafio inválido');
+  }
+}
+
+export class BlockedChallengeError extends Error {
+  constructor() {
+    super('Muitas tentativas');
+  }
+}
