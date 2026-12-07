@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Seguro 2FA</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <aside class="sidebar">
+        <div>
+          <span class="brand-mark">2F</span>
+          <h1>Central de acesso</h1>
+          <p>Cadastro e autenticação em duas etapas</p>
+        </div>
+        <nav class="nav" aria-label="Navegação principal">
+          <button class="nav-button active" data-panel="cadastro">Cadastro</button>
+          <button class="nav-button" data-panel="login">Login 2FA</button>
+          <button class="nav-button" data-panel="usuarios">Usuários</button>
+          <button class="nav-button" data-panel="tentativas">Tentativas</button>
+        </nav>
+      </aside>
+
+      <section class="content">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Área segura</p>
+            <h2 id="panel-title">Criar conta</h2>
+          </div>
+          <div id="session-status" class="session-status">Sem sessão</div>
+        </header>
+
+        <section class="panel active" id="panel-cadastro">
+          <div class="panel-grid">
+            <article class="card">
+              <h3>Cadastrar usuário</h3>
+              <p class="muted">Um código de verificação será enviado pelo adaptador de e-mail configurado.</p>
+              <form id="register-form" class="form">
+                <label>Nome<input name="name" required minlength="2" maxlength="100" autocomplete="name"></label>
+                <label>E-mail<input name="email" type="email" required autocomplete="email"></label>
+                <label>Senha<input name="password" type="password" required minlength="8" maxlength="72" autocomplete="new-password"></label>
+                <button type="submit">Cadastrar</button>
+              </form>
+            </article>
+
+            <article class="card">
+              <h3>Verificar conta</h3>
+              <p class="muted">Informe o e-mail cadastrado e o código recebido.</p>
+              <form id="verify-form" class="form">
+                <label>E-mail<input name="email" type="email" required></label>
+                <label>Código<input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></label>
+                <button type="submit">Verificar conta</button>
+              </form>
+            </article>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-login">
+          <div class="panel-grid">
+            <article class="card">
+              <h3>1. Identificar</h3>
+              <form id="login-form" class="form">
+                <label>E-mail<input name="email" type="email" required autocomplete="email"></label>
+                <label>Senha<input name="password" type="password" required autocomplete="current-password"></label>
+                <button type="submit">Solicitar código</button>
+              </form>
+            </article>
+
+            <article class="card">
+              <h3>2. Confirmar código</h3>
+              <form id="two-fa-form" class="form">
+                <label>ID do desafio<input id="challenge-id" name="challengeId" required></label>
+                <label>Código de 6 dígitos<input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></label>
+                <button type="submit">Entrar</button>
+              </form>
+              <button id="me-button" class="secondary" type="button">Consultar minha sessão</button>
+            </article>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-usuarios">
+          <article class="card wide">
+            <div class="card-header">
+              <div><h3>Usuários cadastrados</h3><p class="muted">Consulta paginada compartilhada pela API.</p></div>
+              <button id="refresh-users" type="button">Atualizar</button>
+            </div>
+            <div class="filters">
+              <label>Verificação
+                <select id="verified-filter">
+                  <option value="">Todos</option>
+                  <option value="true">Verificados</option>
+                  <option value="false">Não verificados</option>
+                </select>
+              </label>
+            </div>
+            <div id="users-content" class="table-wrap"></div>
+          </article>
+        </section>
+
+        <section class="panel" id="panel-tentativas">
+          <article class="card wide">
+            <div class="card-header">
+              <div><h3>Histórico de login</h3><p class="muted">Registros produzidos pelos commands de autenticação.</p></div>
+              <button id="refresh-attempts" type="button">Atualizar</button>
+            </div>
+            <div id="attempts-content" class="table-wrap"></div>
+          </article>
+        </section>
+
+        <div id="notice" class="notice" role="status" aria-live="polite"></div>
+      </section>
+    </main>
+    <script src="/app.js" defer></script>
+  </body>
+</html>
