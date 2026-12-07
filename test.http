@@ -4,7 +4,7 @@
 POST {{base}}/users
 Content-Type: application/json
 
-{ "name": "Fernando", "email": "vinicius.machado@riogrande.ifrs.edu.br" }
+{ "name": "Fernando", "email": "vinicius.machado@riogrande.ifrs.edu.br", "password": "senha123" }
 
 ### 2. Listar usuários (verified: false)
 GET {{base}}/users
@@ -19,13 +19,13 @@ Content-Type: application/json
 POST {{base}}/users
 Content-Type: application/json
 
-{ "name": "Ana", "email": "ana@ifrs.edu.br" }
+{ "name": "Ana", "email": "ana@ifrs.edu.br", "password": "senha123" }
 
 ### Erro: e-mail inválido (400)
 POST {{base}}/users
 Content-Type: application/json
 
-{ "name": "Bruno", "email": "bruno-sem-arroba" }
+{ "name": "Bruno", "email": "bruno-sem-arroba", "password": "senha123" }
 
 ### Erro: usuário inexistente (404)
 POST {{base}}/users/verify
@@ -57,13 +57,13 @@ Content-Type: application/json
 POST {{base}}/users
 Content-Type: application/json
 
-{ "name": "A", "email": "a@ifrs.edu.br" }
+{ "name": "A", "email": "a@ifrs.edu.br", "password": "senha123" }
 
 ### Campo extra é descartado pelo Zod: o usuário continua verified: false
 POST {{base}}/users
 Content-Type: application/json
 
-{ "name": "Carla", "email": "carla@ifrs.edu.br", "verified": true }
+{ "name": "Carla", "email": "carla@ifrs.edu.br", "password": "senha123", "verified": true }
 
 ### --- Aula 09: CQRS — queries com filtro e paginação (query string validada pelo Zod) ---
 
